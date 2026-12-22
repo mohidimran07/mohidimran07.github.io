@@ -141,6 +141,23 @@ figcaption p{max-width:42em;margin-top:6px}
 .notes p{margin-top:8px;max-width:38em}
 .src{color:var(--soft);font-size:15px;margin-top:36px;max-width:52em}
 </style>
+<style>
+/* scroll animations: the script adds these classes, so without it everything is simply visible */
+nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--sky);transform:scaleX(var(--read,0));transform-origin:0 0}
+nav a.here i{border-color:currentColor}
+.key{transition:transform .09s ease-out}
+.hw{white-space:nowrap}
+.hl{opacity:.2}.hl.on{opacity:1}
+.hl.cur{opacity:1;color:color-mix(in srgb,currentColor 20%,transparent);box-shadow:-4px 0 0 #38a9d6}#about .hl.cur{box-shadow:-4px 0 0 var(--sky)}#me-too .hl.cur{box-shadow:-4px 0 0 #fff}
+.wipe{clip-path:inset(-24px 100% -24px -60px)}
+.wipe.go{clip-path:inset(-24px -24px -24px -60px);transition:clip-path 1.5s cubic-bezier(.3,.1,.3,1)}
+.unseen{opacity:0}
+.rule{position:relative;border-top-color:transparent!important}
+.rule::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 0}
+.rule.go::before{transform:none;transition:transform .7s cubic-bezier(.3,.1,.3,1) var(--d,0s)}
+.cap.tap{animation:tap .34s ease-out var(--d,0s)}
+@keyframes tap{40%{transform:translateY(7px)}}
+</style>
 <main>
 <section id="project" class="band pale"><article class="in">
   <h2>My fastest typing tests were also my most accurate</h2>
@@ -561,6 +578,7 @@ function tick(t){ // runs only while the court is on screen, so the clock waits 
   if(live){ left-=dt; const c=Math.ceil(Math.max(0,left)); if($('clock').textContent!=c) $('clock').textContent=c; }
   if(pts>=10&&!calm&&mode!=='over'){ hoopT+=dt; hy=Math.sin(hoopT*1.7)*30; } else hy*=.9;
   if(mode==='fly'){ for(let i=0;i<8;i++) if(step(dt/8)){ settle(); break; } }
+  else if(mode==='drop'){ B.vy+=GRAV*dt; B.y+=B.vy*dt; B.a+=90*dt; if(B.y>262){ B.y=262; B.vy*=-.55; if(Math.abs(B.vy)<90) place(false); } }
   else if(mode==='wait'){ step(dt); if((wait-=dt)<0){ if(left<=0) over(); else place(scored); } }
   else if(mode==='ready'&&live&&left<=0){ pull=null; $('aim').innerHTML=''; over(); }
   draw(t); if(seen) requestAnimationFrame(tick);
@@ -573,9 +591,49 @@ grab.addEventListener('pointerup',e=>{ if(!from) return; const p=pullOf(e); from
 grab.addEventListener('pointercancel',()=>{ from=pull=null; $('aim').innerHTML=''; });
 grab.addEventListener('click',e=>{ if(e.detail===0) shoot(); }); // Enter or space on the focused ball
 grab.addEventListener('keydown',e=>{ const m={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key]; if(!m||mode!=='ready') return; e.preventDefault(); aim={x:Math.max(6,Math.min(110,aim.x+m[0])),y:Math.max(20,Math.min(125,aim.y+m[1]))}; dots(aim); });
-$('newgame').onclick=newGame; newGame(); draw(0);
+$('newgame').onclick=newGame; newGame();
+if(!calm){ mode='drop'; B.y=-130; grab.hidden=true; }
+draw(0);
 const co=new IntersectionObserver(e=>{ const on=e.at(-1).isIntersecting; if(on&&!seen){ mt=performance.now(); requestAnimationFrame(tick); } seen=on; });
 co.observe($('floor'));
+
+/* ---------- scrolling ---------- */
+const secs=nav.map(a=>[a,$(a.hash.slice(1))]), bar=document.querySelector('nav'), caps=[...document.querySelectorAll('#kb .key')];
+let wave=0,ticking=false;
+function onScroll(){
+  ticking=false; const y=scrollY, max=document.documentElement.scrollHeight-innerHeight;
+  bar.style.setProperty('--read',max>0?Math.min(1,y/max):0);
+  const here=max-y<4?secs.at(-1):secs.findLast(([,s])=>s.getBoundingClientRect().top<innerHeight*.4);
+  secs.forEach(([a])=>{ const on=a===here?.[0]; a.classList.toggle('here',on); on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); });
+  if(!calm&&state!=='run'&&y>4&&heroOn()){ // a wave of key presses follows the scroll across the keyboard
+    const k=$('kb').getBoundingClientRect(), end=Math.max(1,k.top+y-60), at=k.left+k.width*(y/end*1.15-.07);
+    caps.forEach(c=>{ const b=c.getBoundingClientRect(); c.classList.toggle('down',Math.abs(b.left+b.width/2-at)<Math.max(k.width*.055,b.width/2)); });
+    clearTimeout(wave); wave=setTimeout(()=>caps.forEach(c=>c.classList.remove('down')),130);
+  }
+}
+addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(onScroll); } },{passive:true});
+onScroll();
+if(!calm){
+  const jobs=new Map(), finish=[];
+  const once=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ once.unobserve(e.target); jobs.get(e.target)(); } }),{rootMargin:'0px 0px -12% 0px'});
+  const when=(el,run,end)=>{ jobs.set(el,run); if(end) finish.push(end); once.observe(el); };
+  document.querySelectorAll('h2').forEach(h=>{ // headings type themselves
+    const t=h.textContent; h.setAttribute('aria-label',t);
+    h.innerHTML=t.split(' ').map(w=>`<span class="hw" aria-hidden="true">${[...w].map(c=>`<span class="hl">${c}</span>`).join('')}</span>`).join(' ');
+    const ls=[...h.querySelectorAll('.hl')]; let n=0;
+    const show=()=>ls.forEach((l,i)=>{ l.classList.toggle('on',i<n); l.classList.toggle('cur',i===n); });
+    when(h,()=>{ const t0=performance.now(); (function go(t){ n=Math.max(n,Math.floor((t-t0)/26)); show(); if(n<ls.length) requestAnimationFrame(go); })(t0); },()=>{ n=ls.length; show(); });
+  });
+  ['c1','c2'].forEach(id=>{ const v=$(id); v.classList.add('wipe'); const end=()=>v.classList.remove('wipe','go'); when(v.parentElement,()=>{ v.classList.add('go'); setTimeout(end,1600); },end); }); // charts draw left to right
+  document.querySelectorAll('.eff dt').forEach(d=>{ // numbers count up
+    const full=d.textContent, m=full.match(/^(\D*)([\d.]+)(.*)$/), dp=(m[2].split('.')[1]||'').length; d.classList.add('unseen');
+    const end=()=>{ d.textContent=full; d.classList.remove('unseen'); };
+    when(d,()=>{ const t0=performance.now(); d.classList.remove('unseen'); (function go(t){ const p=Math.min(1,Math.max(0,(t-t0)/900)); if(p===1) return end(); d.textContent=m[1]+(m[2]*(1-(1-p)**3)).toFixed(dp)+m[3]; requestAnimationFrame(go); })(t0); },end);
+  });
+  document.querySelectorAll('.time div,.also div,.eff div').forEach(d=>{ d.classList.add('rule'); when(d,()=>d.classList.add('go'),()=>d.classList.remove('rule')); }); // lines draw across
+  document.querySelectorAll('.caps .cap').forEach((c,i)=>{ c.style.setProperty('--d',i*.13+'s'); when(c,()=>c.classList.add('tap')); }); // contact keys get pressed in turn
+  const all=()=>finish.forEach(f=>f()); addEventListener('beforeprint',all); addEventListener('claude:export',all);
+}
 
 /* ---------- contact, start ---------- */
 $('copy').onclick=async()=>{
