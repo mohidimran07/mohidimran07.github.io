@@ -261,17 +261,19 @@ body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padd
 #albums{list-style:none;margin:clamp(36px,6vw,72px) 0 0;padding:0;display:flex;flex-direction:column;gap:clamp(20px,5vh,56px)}
 #albums li{width:33.4vw;max-width:560px}
 #albums li:nth-child(even){align-self:flex-end}
-.cover{position:relative;display:block;aspect-ratio:1;border-radius:8px;background:var(--lane)}
-.cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
-.cover iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;pointer-events:none}
+/* a keycap frame in the page's text colour, with the highlight colour as its bottom edge, so it stands out in every colour mode */
+.cover{display:block;padding:clamp(7px,.85vw,13px);border-radius:18px;background:var(--fg);border-bottom:clamp(7px,.8vw,11px) solid var(--sky)}
+.cover img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.cover iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;pointer-events:none}
+.cover:empty::before,.no-embed .cover:not(:has(img))::before{content:"";display:block;aspect-ratio:1;border-radius:9px;background:var(--lane)}
 .no-embed .cover iframe{display:none}
-.no-embed .cover:not(:has(img))::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,var(--base) 0 3%,var(--sky) 3.4% 17%,transparent 17.4%),repeating-radial-gradient(circle,rgba(255,255,255,.12) 0 1px,transparent 1px 7px),#101010}
-:root:not(.no-embed) .cover:has(iframe){aspect-ratio:auto;height:352px;min-width:280px;background:none}
+.no-embed .cover:not(:has(img))::before{background:radial-gradient(circle,var(--base) 0 2.5%,var(--sky) 2.9% 14%,transparent 14.4%),repeating-radial-gradient(circle,rgba(255,255,255,.13) 0 1px,transparent 1px 7px),radial-gradient(circle closest-side,#101010 88%,transparent 88.5%),var(--lane)}
+:root:not(.no-embed) #albums li:has(iframe){min-width:min(306px,100%)}
 #albums h2{margin-top:18px;max-width:none;font-size:clamp(22px,2.9vw,42px);line-height:1.08;text-transform:none}
 #albums p{margin-top:5px;font-size:clamp(17px,1.6vw,22px);font-weight:600;text-transform:none}
 /* arriving: the cover wipes in from its own side and gets pressed like a key, then the name types itself */
 .wait .cover{clip-path:inset(0 100% 0 0)}.wait:nth-child(even) .cover{clip-path:inset(0 0 0 100%)}
-.wait .hl,.wait p{opacity:0}.wait .hl.on,.wait .hl.cur{opacity:1}
+#albums .hl{opacity:1}#albums .wait .hl{opacity:0}.wait p{opacity:0}#albums .wait :is(.on,.cur){opacity:1}
 #albums .hl.cur{color:transparent;box-shadow:-4px 0 0 var(--sky)}
 .come .cover{clip-path:inset(0)!important;transition:clip-path .85s cubic-bezier(.3,.1,.2,1);animation:tap .34s ease-out .78s}
 .come p{opacity:1!important;transition:opacity .35s ease-out var(--d,.9s)}
@@ -365,7 +367,7 @@ body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padd
   <div class="two">
     <div>
       <h3>Basketball</h3>
-      <p>My favourite team is the Heat and my favourite player is SGA. See how many points you can score in 30 seconds.</p>
+      <p>My favourite player’s SGA, but I’m a Heat fan. See how many points you can score in 30 seconds.</p>
       <div class="board">
         <div><b id="clock">30</b>seconds</div><div><b id="pts">0</b>points</div><div id="hot"><b id="run">0</b><span id="runl">in a row</span></div><div><b id="best">0</b>your best</div>
       </div>
