@@ -87,15 +87,15 @@ nav a i.on{background:var(--fg);color:var(--base);border-color:var(--fg)}
 #line{position:relative;font-size:clamp(26px,4.5vw,52px);line-height:1.5;font-weight:600;letter-spacing:-.01em;max-width:21.5em}
 #line .w{white-space:nowrap}
 /* smooth typing: each letter fills from left to right while the cursor glides across it, both taking --glide */
-#line,#words{--glide:.11s}
-:is(#line,#words) .c{background:linear-gradient(var(--fill,var(--fg)) 0 0) no-repeat 0 0/0 100%}
-:is(#line,#words) .ok,:is(#line,#words) .bad,:is(#line,#words) .x{background-size:100% 100%;box-shadow:.6px 0 var(--fill,var(--fg));transition:background-size var(--glide) ease-out,color var(--glide) ease-out,box-shadow 0s var(--glide)}
-:is(#line,#words) .ok{color:var(--base)}
-:is(#line,#words) .bad,:is(#line,#words) .x{--fill:var(--red);color:#fff}
-:is(#line,#words) .x{background:linear-gradient(var(--red) 0 0) no-repeat 0 0/100% 100%;animation:fill var(--glide) ease-out}
+#line,#words,#shotword{--glide:.11s}
+:is(#line,#words,#shotword) .c{background:linear-gradient(var(--fill,var(--fg)) 0 0) no-repeat 0 0/0 100%}
+:is(#line,#words,#shotword) .ok,:is(#line,#words,#shotword) .bad,:is(#line,#words,#shotword) .x{background-size:100% 100%;box-shadow:.6px 0 var(--fill,var(--fg));transition:background-size var(--glide) ease-out,color var(--glide) ease-out,box-shadow 0s var(--glide)}
+:is(#line,#words,#shotword) .ok{color:var(--base)}
+:is(#line,#words,#shotword) .bad,:is(#line,#words,#shotword) .x{--fill:var(--red);color:#fff}
+:is(#line,#words,#shotword) .x{background:linear-gradient(var(--red) 0 0) no-repeat 0 0/100% 100%;animation:fill var(--glide) ease-out}
 @keyframes fill{from{background-size:0 100%}}
-:is(#line,#words) .w>:first-child{border-top-left-radius:.12em;border-bottom-left-radius:.12em}:is(#line,#words) .w>:last-child{border-top-right-radius:.12em;border-bottom-right-radius:.12em}
-:is(#line,#words) .w.err{border-bottom:.08em solid var(--err)}
+:is(#line,#words,#shotword) .w>:first-child{border-top-left-radius:.12em;border-bottom-left-radius:.12em}:is(#line,#words,#shotword) .w>:last-child{border-top-right-radius:.12em;border-bottom-right-radius:.12em}
+:is(#line,#words,#shotword) .w.err{border-bottom:.08em solid var(--err)}
 /* on phones an invisible text box covers the sentence, so tapping it opens the phone's own keyboard */
 #type{position:relative}
 #ime{display:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;caret-color:transparent}
@@ -347,6 +347,23 @@ body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padd
 .board div{flex:1;padding:8px 6px 9px;border-radius:8px;text-align:center;font-size:14px;line-height:1.2}
 .board b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
 .board .hot{background:var(--hot);color:var(--hotfg)}
+.pick{display:flex;gap:4px;margin-top:18px;padding:4px;border:2px solid var(--funfg);border-radius:12px}
+.pick button{flex:1;min-height:44px;border:0;border-radius:8px;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.pick [aria-pressed=true]{background:var(--funfg);color:var(--fun)}
+.pick+.board{margin-top:10px}
+#call{position:relative;margin-top:12px;padding:6px 0 12px;min-height:88px;text-align:center}
+#call[hidden]{display:none}
+#shotword{font-size:clamp(38px,4.6vw,54px);line-height:1.25;font-weight:700;letter-spacing:-.01em}
+#shotword.brick{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+#worth{position:absolute;right:0;top:20px;font-weight:700;font-size:18px}
+#sclock{height:9px;margin-top:9px;border-radius:5px;background:var(--funboard);overflow:hidden}
+#sclock i{display:block;height:100%;background:var(--funboardfg);transform-origin:0 0}
+#sclock.low i{background:var(--hot)}
+#imeb{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;cursor:text}
+#wakeb{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#wakeb span{background:var(--funfg);color:var(--fun);font-weight:700;padding:12px 18px;border-radius:9px}
+#call.out #shotword,#call.out #worth{opacity:.22}#call.out #wakeb{display:grid}
 #floor{position:relative;margin-top:10px;user-select:none;-webkit-user-select:none}
 #court{display:block;width:100%;overflow:hidden}
 #court .ln{fill:none;stroke:var(--funfg);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
@@ -368,11 +385,20 @@ body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padd
     <div>
       <h3>Basketball</h3>
       <p>I’ve been a Heat fan for years, but my favourite player is SGA. See how many points you can score in 30 seconds.</p>
+      <div class="pick" role="group" aria-label="Choose a game">
+        <button type="button" data-k="type" aria-pressed="true">Type to shoot</button><button type="button" data-k="drag" aria-pressed="false">Drag to shoot</button>
+      </div>
       <div class="board">
         <div><b id="clock">30</b>seconds</div><div><b id="pts">0</b>points</div><div id="hot"><b id="run">0</b><span id="runl">in a row</span></div><div><b id="best">0</b>your best</div>
       </div>
+      <div id="call" class="out">
+        <div id="shotword" aria-hidden="true"></div><span id="worth"></span>
+        <div id="sclock"><i></i></div>
+        <input id="imeb" type="text" aria-label="Type the word to shoot" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div id="wakeb"><span></span></div>
+      </div>
       <div id="floor">
-        <svg id="court" viewBox="0 -100 560 430" aria-hidden="true">
+        <svg id="court" viewBox="0 0 560 330" aria-hidden="true">
           <path class="ln" d="M4 312H556"/>
           <path d="M196 312H204V320H196Z" fill="#fff" stroke="var(--funline)" stroke-width="3"/>
           <text x="172" y="300" id="t3" opacity=".55">3</text><text x="228" y="300" opacity=".55">2</text>
@@ -386,6 +412,7 @@ body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padd
           <g id="flame" visibility="hidden"><path fill="var(--flame)" d="M-21 4C-22 -20 -10 -28 -9 -50C0 -40 2 -34 4 -62C12 -44 22 -22 21 4Z"/><path fill="var(--flame2)" d="M-13 2C-13 -14 -5 -20 -3 -34C6 -24 13 -14 13 2Z"/></g>
           <g id="ball" fill="#f28c38" stroke="var(--funline)" stroke-width="3"><circle r="17"/><path fill="none" d="M-17 0H17M0 -17V17M-12 -12Q-3 0 -12 12M12 -12Q3 0 12 12"/></g>
           <path id="rim" d="M402 126H474" stroke="var(--rim)" stroke-width="7" stroke-linecap="round"/>
+          <g id="flying"></g>
           <text id="pop"></text>
         </svg>
         <button id="grab" type="button" aria-label="Basketball. Drag back and let go to shoot. With a keyboard, use the arrow keys to aim and Enter to shoot."></button>
@@ -569,7 +596,7 @@ const view=()=>document.body.dataset.view||'';
 const go=id=>{ if(VIEWS[id]||view()) location.hash=id; else $(id).scrollIntoView(); };
 const courtOn=()=>{ const r=$('court').getBoundingClientRect(); return r.bottom>80&&r.top<innerHeight-60; };
 const HUES={blue:['#1e3765','#6fc7ea'],black:['#0c0c0d','#ffd23f'],red:['#6a1020','#ffc46b'],green:['#12452f','#c9e86b'],cream:['#f3e6cb','#17766d']};
-const vocab=()=>nav.map(a=>a.dataset.w).concat(Object.keys(HUES),courtOn()?['shoot']:[]);
+const vocab=()=>nav.map(a=>a.dataset.w).concat(Object.keys(HUES),courtOn()&&kind==='drag'?['shoot']:[]);
 function setHue(h){
   const root=document.documentElement; h==='blue'?delete root.dataset.hue:root.dataset.hue=h;
   try{ localStorage.setItem('hue',h==='blue'?'':h); }catch{}
@@ -598,7 +625,7 @@ function word(c){
 }
 const heroOn=()=>$('kb').getBoundingClientRect().top>60;
 addEventListener('keydown',e=>{
-  if(e.target===ime) return; // handled by its input event
+  if(e.target===ime||e.target===imeb) return; // handled by their input events
   if(testing()) return testKey(e);
   if(e.key==='Backspace'&&state==='run'&&heroOn()){ e.preventDefault(); press($('del')); back(e.ctrlKey||e.altKey||e.metaKey); return; }
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return;
@@ -660,8 +687,10 @@ function draw2(){
 const GRAV=1100,PULL=6.9,MAXP=140,BR=17,ROUND=30,SPOTS=[[92,3],[128,3],[165,3],[232,2],[270,2],[300,2]];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, courtEl=$('court'), grab=$('grab');
 let B,spot,mode='ready',left=ROUND,live=false,pts=0,shots=0,made=0,streak=0,hy=0,hoopT=0,pull=null,touched='',scored=false,bestPts=0,seen=false,mt=0,wait=0;
+let kind='type'; // which game is on the court: 'type' or 'drag'
 let aim={x:62,y:92}; // keyboard aim, as a pull distance
-try{ bestPts=+localStorage.getItem('hoop-best')||0; }catch{}
+const BESTS={drag:'hoop-best',type:'type-best'}, loadBest=()=>{ bestPts=0; try{ bestPts=+localStorage.getItem(BESTS[kind])||0; }catch{} };
+loadBest();
 const say=t=>$('score').textContent=t, hot=()=>streak>=3;
 function board(){
   $('clock').textContent=Math.ceil(Math.max(0,left)); $('pts').textContent=pts; $('best').textContent=bestPts;
@@ -670,14 +699,16 @@ function board(){
 function place(move){
   if(move||!spot){ let n; do n=SPOTS[Math.floor(Math.random()*SPOTS.length)]; while(n===spot); spot=n; }
   B={x:spot[0],y:262,vx:0,vy:0,a:0}; mode='ready'; touched=''; scored=false;
-  grab.hidden=false; grab.style.left=B.x/560*100+'%'; grab.style.top=(B.y+100)/430*100+'%';
+  grab.hidden=kind!=='drag'; grab.style.left=B.x/560*100+'%'; grab.style.top=(B.y+100)/430*100+'%';
 }
-function newGame(){ left=ROUND; live=false; pts=shots=made=streak=0; hoopT=0; spot=null; $('newgame').hidden=true; place(true); board(); say('Drag the ball back and let go. The clock starts on your first shot.'); }
+function newGame(){
+  if(kind==='type') return newTyped();
+  left=ROUND; live=false; pts=shots=made=streak=0; hoopT=0; spot=null; $('newgame').hidden=true; place(true); board(); say('Drag the ball back and let go. The clock starts on your first shot.'); }
 function release(p){
   if(mode!=='ready') return;
   B.vx=p.x*PULL; B.vy=-p.y*PULL; mode='fly'; shots++; live=true; $('aim').innerHTML=''; grab.hidden=true; pull=null;
 }
-function shoot(){ release(aim); } // typing "shoot", or Enter on the ball
+function shoot(){ if(kind==='drag') release(aim); } // typing "shoot", or Enter on the ball
 function pop(t,x,y){
   const p=$('pop'); p.textContent=t; p.setAttribute('x',x); p.setAttribute('y',y);
   p.animate?.([{opacity:1,transform:'translateY(0)'},{opacity:1,transform:'translateY(-34px)',offset:.7},{opacity:0,transform:'translateY(-44px)'}],{duration:900,easing:'ease-out'});
@@ -696,7 +727,7 @@ function settle(){ // the shot is over
 }
 function over(){
   mode='over'; live=false; grab.hidden=true; const rec=pts>bestPts;
-  if(rec){ bestPts=pts; try{ localStorage.setItem('hoop-best',pts); }catch{} }
+  if(rec){ bestPts=pts; try{ localStorage.setItem(BESTS[kind],pts); }catch{} }
   say(`Time! ${pts} points, ${made} for ${shots}. ${rec?'That’s your new best.':pts?'':'Tough night. Run it back.'}`); $('newgame').hidden=false; board();
 }
 function hitPoint(px,py){ // bounce off the end of the rim or the top of the backboard
@@ -728,9 +759,10 @@ function draw(t){
 function tick(t){ // runs only while the court is on screen, so the clock waits for you too
   const dt=Math.min(.04,(t-mt)/1000); mt=t;
   if(live){ left-=dt; const c=Math.ceil(Math.max(0,left)); if($('clock').textContent!=c) $('clock').textContent=c; }
+  if(mode!=='drop'&&kind==='type'){ typedTick(dt); draw(t); if(seen) requestAnimationFrame(tick); return; }
   if(pts>=10&&!calm&&mode!=='over'){ hoopT+=dt; hy=Math.sin(hoopT*1.7)*30; } else hy*=.9;
   if(mode==='fly'){ for(let i=0;i<8;i++) if(step(dt/8)){ settle(); break; } }
-  else if(mode==='drop'){ B.vy+=GRAV*dt; B.y+=B.vy*dt; B.a+=90*dt; if(B.y>262){ B.y=262; B.vy*=-.55; if(Math.abs(B.vy)<90) place(false); } }
+  else if(mode==='drop'){ B.vy+=GRAV*dt; B.y+=B.vy*dt; B.a+=90*dt; if(B.y>262){ B.y=262; B.vy*=-.55; if(Math.abs(B.vy)<90){ if(kind==='drag') place(false); else{ mode='ready'; B.y=262; } } } }
   else if(mode==='wait'){ step(dt); if((wait-=dt)<0){ if(left<=0) over(); else place(scored); } }
   else if(mode==='ready'&&live&&left<=0){ pull=null; $('aim').innerHTML=''; over(); }
   draw(t); if(seen) requestAnimationFrame(tick);
@@ -743,8 +775,87 @@ grab.addEventListener('pointerup',e=>{ if(!from) return; const p=pullOf(e); from
 grab.addEventListener('pointercancel',()=>{ from=pull=null; $('aim').innerHTML=''; });
 grab.addEventListener('click',e=>{ if(e.detail===0) shoot(); }); // Enter or space on the focused ball
 grab.addEventListener('keydown',e=>{ const m={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key]; if(!m||mode!=='ready') return; e.preventDefault(); aim={x:Math.max(6,Math.min(110,aim.x+m[0])),y:Math.max(20,Math.min(125,aim.y+m[1]))}; dots(aim); });
-$('newgame').onclick=newGame; newGame();
-if(!calm){ mode='drop'; B.y=-130; grab.hidden=true; }
+/* type to shoot: finish the word before the shot clock and it goes in. a typo is a brick. long words are worth 3 */
+const TWOS='heat dunk hoop ball pass post foul trap zone pick roll shot rim net steal block dish lob fake jump bank swish court bench guard wing paint press floor score layup hook drive fast break arc tip'.split(' ');
+const THREES='rebound crossover fadeaway triple buzzer dribble assist stepback playoffs backboard turnover overtime baseline finals champion forward center jumper defence halftime timeout hookshot freethrow hustle possession scoreboard'.split(' ');
+const imeb=$('imeb'), callEl=$('call'), wordEl=$('shotword');
+let aimWord='',okN=0,eaten=0,gap=0,sc=0,scMax=1,bricks=0,flying=[];
+function nextWord(){
+  const three=Math.random()<.4, list=three?THREES:TWOS; let w; do w=list[Math.floor(Math.random()*list.length)]; while(w===aimWord);
+  aimWord=w; okN=0; const at=SPOTS.filter(p=>p[1]===(three?3:2)); spot=at[Math.floor(Math.random()*at.length)];
+  B={x:spot[0],y:262,vx:0,vy:0,a:0}; $('ball').style.opacity=1;
+  sc=scMax=(1.7+.3*w.length)*Math.max(.5,.985**made); // the shot clock tightens as you score
+  wordEl.classList.remove('brick'); wordEl.innerHTML=`<span class="w">${[...w].map(c=>`<span class="c">${c}</span>`).join('')}</span>`; $('worth').textContent=`for ${spot[1]}`;
+}
+function newTyped(){
+  left=ROUND; live=false; pts=shots=made=streak=bricks=0; hoopT=gap=eaten=0; imeb.value=''; mode='ready'; grab.hidden=true; $('newgame').hidden=true;
+  $('flying').innerHTML=''; flying=[]; nextWord(); board(); say('Type the word to shoot. The clock starts on your first letter.');
+}
+function fling(good){ // the ball leaves while the next word is already up, so several can be in the air
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.innerHTML=(hot()?`<g>${$('flame').innerHTML}</g>`:'')+`<g fill="#f28c38" stroke="var(--funline)" stroke-width="3">${$('ball').innerHTML}</g>`;
+  $('flying').append(g); flying.push({g,good,fire:hot(),n:spot[1],x0:spot[0],x1:good?436:397+Math.random()*8,t:0,after:0,x:spot[0],y:262,vx:0,vy:0}); $('ball').style.opacity=0;
+}
+function scoreWord(){
+  shots++; made++; streak++; const n=spot[1]*(streak>3?2:1); fling(true); flying.at(-1).n=n; pts+=n;
+  say(streak===3?'Heat check! Points count double until you miss.':streak>3?'Still on fire.':n===3?'From deep.':'Good shot.');
+  board(); nextWord();
+}
+function missWord(why){ // a short pause, so the letters you were still typing don't spoil the next word
+  shots++; bricks++; const was=hot(); streak=0; if(why==='typo') fling(false); else $('ball').style.opacity=.25;
+  wordEl.classList.add('brick'); say((why==='typo'?'Brick.':'Shot clock violation.')+(was?' You cooled off.':'')); board(); gap=.5;
+}
+imeb.addEventListener('input',()=>{
+  const all=imeb.value.toLowerCase().replace(/[^a-z]/g,''); if(all.length<eaten) eaten=all.length;
+  if(gap>0||mode!=='ready'){ eaten=all.length; return; }
+  while(all.length>eaten){
+    const typed=all.slice(eaten);
+    if(!live&&typed[0]!==aimWord[0]){ eaten=all.length; return; } // nothing starts until the first right letter
+    live=true;
+    if(typed.startsWith(aimWord)){ eaten+=aimWord.length; scoreWord(); continue; }
+    const cs=wordEl.querySelectorAll('.c'); let n=0; while(n<typed.length&&typed[n]===aimWord[n]) n++;
+    cs.forEach((c,i)=>c.className='c'+(i<n?' ok':i<typed.length?' bad':''));
+    if(n<typed.length){ eaten=all.length; missWord('typo'); }
+    return;
+  }
+  if(live) wordEl.querySelectorAll('.c').forEach(c=>c.className='c'); // everything was deleted
+});
+function typedTick(dt){
+  hy*=.9;
+  for(const f of flying){
+    f.t+=dt; const T=.62;
+    if(f.t<T){ const p=f.t/T, x=f.x0+(f.x1-f.x0)*p, y=262+(126-262)*p-4*165*p*(1-p); const d=dt||.016; f.vx=(x-f.x)/d; f.vy=(y-f.y)/d; f.x=x; f.y=y; }
+    else{
+      if(!f.after){ f.after=1; if(f.good){ f.vx=0; f.vy=260; pop('+'+f.n,436,92); $('net').animate?.([{transform:'none'},{transform:'translateY(10px)'},{transform:'none'}],{duration:280}); } else { f.vx=-150-Math.random()*90; f.vy=-330; } }
+      f.vy+=GRAV*dt; f.x+=f.vx*dt; f.y+=f.vy*dt;
+    }
+    const [a,b]=f.fire?f.g.children:[null,f.g.firstChild]; f.g.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);
+    b.setAttribute('transform',`rotate(${(f.t*520).toFixed(0)})`); if(a){ a.setAttribute('transform',`rotate(${(Math.atan2(-f.vx,f.vy)*180/Math.PI).toFixed(0)})`); if(f.after) a.remove(),f.fire=false; }
+    if(f.after&&f.y>296){ f.g.remove(); f.dead=true; }
+  }
+  flying=flying.filter(f=>!f.dead);
+  if(mode!=='ready') return;
+  if(gap>0){ if((gap-=dt)<=0&&left>0) nextWord(); }
+  else if(live&&(sc-=dt)<=0) missWord('clock');
+  $('sclock').firstChild.style.transform=`scaleX(${Math.max(0,sc/scMax)})`; $('sclock').classList.toggle('low',sc<scMax*.3);
+  if(live&&left<=0) endTyped();
+}
+function endTyped(){
+  mode='over'; live=false; const rec=pts>bestPts; if(rec){ bestPts=pts; try{ localStorage.setItem(BESTS.type,pts); }catch{} }
+  board(); imeb.blur(); $('ball').style.opacity=1; $('newgame').hidden=false;
+  say(`Time! ${pts} points on ${made} ${made===1?'word':'words'}, ${bricks} missed. ${rec?'That’s your new best.':pts?'':'Tough night. Run it back.'}`);
+}
+const wakeB=()=>{ callEl.classList.toggle('out',document.activeElement!==imeb&&mode!=='over'); $('wakeb').firstChild.textContent=touch?'Tap here to play':'Click here to play'; };
+imeb.addEventListener('focus',()=>{ wakeB(); if(touch) setTimeout(()=>document.querySelector('.board').scrollIntoView(),320); }); // leaves the hoop showing above a phone's keyboard
+ imeb.addEventListener('blur',wakeB); imeb.addEventListener('keydown',e=>{ if(e.key==='Escape') newTyped(); });
+function pickGame(k){
+  kind=k; from=pull=null; $('aim').innerHTML=''; $('flying').innerHTML=''; flying=[]; $('ball').style.opacity=1; callEl.hidden=k!=='type';
+  courtEl.setAttribute('viewBox',k==='type'?'0 0 560 330':'0 -100 560 430');
+  document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k)); loadBest(); newGame(); wakeB();
+}
+document.querySelector('.pick').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pickGame(b.dataset.k); if(kind==='type') imeb.focus({preventScroll:!touch}); };
+$('newgame').onclick=()=>{ newGame(); if(kind==='type') imeb.focus({preventScroll:!touch}); };
+newGame(); wakeB();
+if(!calm){ mode='drop'; B.y=-30; grab.hidden=true; }
 draw(0);
 const co=new IntersectionObserver(e=>{ const on=e.at(-1).isIntersecting; if(on&&!seen){ mt=performance.now(); requestAnimationFrame(tick); } seen=on; });
 co.observe($('floor'));
