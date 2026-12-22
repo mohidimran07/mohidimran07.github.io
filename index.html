@@ -51,11 +51,12 @@ nav a i.on{background:var(--fg);color:var(--navy);border-color:var(--fg)}
 @media (max-width:420px){nav .in{gap:11px}nav a{font-size:16px}nav b{font-size:17px}}
 </style>
 <nav aria-label="Sections"><div class="in">
-  <b>Mohid Imran</b>
+  <b><a href="#race">Mohid<span class="wide"> Imran</span></a></b>
   <span id="tip">Type a word to jump:</span>
   <a href="#project" data-w="project">project</a>
   <a href="#about" data-w="about">about</a>
   <a href="#me-too" data-w="fun">fun</a>
+  <a href="#test" data-w="test">test</a>
   <a href="#contact" data-w="contact">contact</a>
 </div></nav>
 
@@ -64,15 +65,15 @@ nav a i.on{background:var(--fg);color:var(--navy);border-color:var(--fg)}
 #line{position:relative;font-size:clamp(26px,4.5vw,52px);line-height:1.5;font-weight:600;letter-spacing:-.01em;max-width:21.5em}
 #line .w{white-space:nowrap}
 /* smooth typing: each letter fills from left to right while the cursor glides across it, both taking --glide */
-#line{--glide:.11s}
-#line .c{background:linear-gradient(var(--fill,var(--fg)) 0 0) no-repeat 0 0/0 100%}
-#line .ok,#line .bad,#line .x{background-size:100% 100%;box-shadow:.6px 0 var(--fill,var(--fg));transition:background-size var(--glide) ease-out,color var(--glide) ease-out,box-shadow 0s var(--glide)}
-#line .ok{color:var(--navy)}
-#line .bad,#line .x{--fill:var(--red);color:#fff}
-#line .x{background:linear-gradient(var(--red) 0 0) no-repeat 0 0/100% 100%;animation:fill var(--glide) ease-out}
+#line,#words{--glide:.11s}
+:is(#line,#words) .c{background:linear-gradient(var(--fill,var(--fg)) 0 0) no-repeat 0 0/0 100%}
+:is(#line,#words) .ok,:is(#line,#words) .bad,:is(#line,#words) .x{background-size:100% 100%;box-shadow:.6px 0 var(--fill,var(--fg));transition:background-size var(--glide) ease-out,color var(--glide) ease-out,box-shadow 0s var(--glide)}
+:is(#line,#words) .ok{color:var(--navy)}
+:is(#line,#words) .bad,:is(#line,#words) .x{--fill:var(--red);color:#fff}
+:is(#line,#words) .x{background:linear-gradient(var(--red) 0 0) no-repeat 0 0/100% 100%;animation:fill var(--glide) ease-out}
 @keyframes fill{from{background-size:0 100%}}
-#line .w>:first-child{border-top-left-radius:.12em;border-bottom-left-radius:.12em}#line .w>:last-child{border-top-right-radius:.12em;border-bottom-right-radius:.12em}
-#line .w.err{border-bottom:.08em solid #ff7a66}
+:is(#line,#words) .w>:first-child{border-top-left-radius:.12em;border-bottom-left-radius:.12em}:is(#line,#words) .w>:last-child{border-top-right-radius:.12em;border-bottom-right-radius:.12em}
+:is(#line,#words) .w.err{border-bottom:.08em solid #ff7a66}
 /* on phones an invisible text box covers the sentence, so tapping it opens the phone's own keyboard */
 #type{position:relative}
 #ime{display:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;caret-color:transparent}
@@ -158,6 +159,72 @@ nav a.here i{border-color:currentColor}
 .cap.tap{animation:tap .34s ease-out var(--d,0s)}
 @keyframes tap{40%{transform:translateY(7px)}}
 </style>
+<style>
+body.testing :is(#race,main,#contact,#tip){display:none}
+#view-test{display:none}
+body.testing #view-test{display:block;min-height:calc(100vh - 60px);padding-block:clamp(18px,5vh,56px) 48px}
+#view-test h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.015em}
+#view-test .sub{margin-top:8px;max-width:40em}
+.duel{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px);margin-top:clamp(14px,3vh,28px)}
+#left{flex:none;width:1.2em;font-size:clamp(52px,7vw,84px);line-height:1;font-weight:700;color:var(--sky);font-variant-numeric:tabular-nums;text-align:center}
+.lanes{flex:1;display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:3.4em minmax(0,1fr) 4.6em;align-items:center;gap:10px;font-weight:600}
+.lane div{height:20px;border-radius:6px;background:#0f2145;overflow:hidden}
+.lane i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+.lane:first-child i{background:var(--sky)}
+.lane b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+#box{position:relative;margin-top:clamp(12px,3vh,28px)}
+#words{--lh:1.62em;height:calc(var(--lh)*3 + .35em);overflow:hidden;font-size:clamp(25px,3.7vw,42px);line-height:var(--lh);font-weight:600;letter-spacing:-.01em}
+#roll{position:relative;padding:.35em 4px 0;transition:transform .16s ease-out}
+#words .w{white-space:nowrap}
+#you15{background:var(--sky);transition:transform var(--glide) ease-out}
+#you15.idle{animation:blink 1.1s infinite}
+#me15{background:#fff;box-shadow:0 0 0 2px var(--navy)}
+#me15[hidden]{display:none}
+#me15 span{position:absolute;left:0;bottom:100%;font-size:13px;line-height:1;font-weight:700;letter-spacing:0;background:#fff;color:var(--navy);padding:3px 5px 2px;box-shadow:0 0 0 2px var(--navy);border-radius:4px 4px 4px 0;white-space:nowrap}
+#ime15{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;cursor:text}
+#wake{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#wake span{background:var(--sky);color:var(--navy);font-weight:700;padding:13px 20px;border-radius:9px}
+#box.out #words{opacity:.3}#box.out #wake{display:grid}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:20px}
+#res{outline:none}
+#play[hidden],#res[hidden]{display:none}
+.final{display:flex;flex-wrap:wrap;gap:8px clamp(32px,7vw,96px);margin-top:clamp(18px,4vh,36px)}
+.final div{font-weight:600}
+.final b{display:block;font-size:clamp(64px,11vw,128px);line-height:.95;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.final div:first-child{color:var(--sky)}
+#verdict{margin-top:18px;font-size:clamp(18px,1.9vw,21px);line-height:1.45;max-width:36em}
+#stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px;font-weight:600}
+#c15{display:block;width:100%;margin-top:22px;overflow:visible;font:500 14px "National Park",Overpass,sans-serif}
+@media (max-width:420px){nav b .wide{display:none}}
+</style>
+<section id="view-test" class="band"><div class="in">
+  <h1>Race me for 15 seconds</h1>
+  <p class="sub">Random words, new every time. I’m going at 170 words per minute.</p>
+  <div id="play">
+    <div class="duel">
+      <div id="left" role="timer">15</div>
+      <div class="lanes" aria-hidden="true">
+        <div class="lane"><span>You</span><div><i id="lane1"></i></div><b id="live">0 WPM</b></div>
+        <div class="lane"><span>Mohid</span><div><i id="lane2"></i></div><b>170 WPM</b></div>
+      </div>
+    </div>
+    <div id="box"><div id="words" aria-hidden="true"><div id="roll"></div></div>
+      <input id="ime15" type="text" aria-label="Type the words here. The clock starts on your first letter." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div id="wake"><span></span></div></div>
+    <div class="acts"><button class="btn" id="fresh" type="button">New words</button><span class="kbd">Or press Tab, then Enter. The clock starts on your first letter.</span></div>
+  </div>
+  <div id="res" tabindex="-1" hidden>
+    <div aria-live="polite">
+      <div class="final"><div><b id="r1">0</b>your WPM</div><div><b>170</b>Mohid’s WPM</div></div>
+      <p id="verdict"></p>
+      <p id="stats"></p>
+    </div>
+    <div class="acts"><button class="btn" id="rematch" type="button">Race again</button><span class="kbd">Or press Tab, then Enter</span></div>
+    <svg id="c15" role="img" aria-label="Your speed over the 15 seconds, next to Mohid’s 170 words per minute"></svg>
+  </div>
+</div></section>
+
 <main>
 <section id="project" class="band pale"><article class="in">
   <h2>My fastest typing tests were also my most accurate</h2>
@@ -270,7 +337,7 @@ nav a.here i{border-color:currentColor}
     </div>
     <div class="also">
       <div><h3>Music</h3><p>I listen to a lot of it, and LUCKI is my favourite artist.</p></div>
-      <div><h3>Typing fast</h3><p>980 timed tests and counting. My best is 194 words per minute.</p></div>
+      <div><h3>Typing fast</h3><p>980 timed tests and counting. My best is 194 words per minute. <a href="#test">Race me for 15 seconds.</a></p></div>
       <div><h3>Making small apps</h3><p>I like building things that fix my own problems, like a script that turns my course deadlines into a calendar.</p></div>
     </div>
   </div>
@@ -388,16 +455,18 @@ function back(all){
   if(all) words[wi].typed='';
   paint(words[wi]); caret(); light();
 }
+function versus(wpm){
+  const below=D.a.filter(d=>d[1]<wpm).length/D.a.length*100;
+  return below<2?'Nearly all of my 980 tests were faster than yours':below>98?'You’d beat nearly every test I’ve taken':`You’d beat about ${Math.max(5,Math.round(below/5)*5)}% of my 980 tests`;
+}
 function finish(){
   const min=(performance.now()-t0)/60000;
   // like Monkeytype, only fully correct words (and the space after them) count towards speed
   const good=words.reduce((n,w,i)=>n+(w.typed===w.text?w.text.length+(i<words.length-1?1:0):0),0);
   you=Math.round(good/5/min); const acc=Math.round(hits/(hits+miss)*100), wrong=words.filter(w=>w.typed!==w.text).length;
-  const below=D.a.filter(d=>d[1]<you).length/D.a.length*100;
-  const beat=below<2?'Nearly all of my 980 tests were faster than that':below>98?'That beats nearly every test I’ve taken':`That beats about ${Math.max(5,Math.round(below/5)*5)}% of my 980 tests`;
   const gap=you-PACE;
   state='done'; light(); ime.blur();
-  $('msg').innerHTML=`<strong>${you} WPM, ${acc}% accurate.</strong> ${wrong?`${wrong} wrong ${wrong===1?'word doesn’t':'words don’t'} count. `:''}${gap>0?`You beat me by ${gap} WPM.`:gap<0?`I was ${-gap} WPM faster.`:'We tied.'} ${beat}. <a href="#project">See your speed on my chart</a><span class="kbd">, or press Enter</span>.`;
+  $('msg').innerHTML=`<strong>${you} WPM, ${acc}% accurate.</strong> ${wrong?`${wrong} wrong ${wrong===1?'word doesn’t':'words don’t'} count. `:''}${gap>0?`You beat me by ${gap} WPM.`:gap<0?`I was ${-gap} WPM faster.`:'We tied.'} ${versus(you)}. <a href="#project">See your speed on my chart</a><span class="kbd"> (or press Enter)</span>, or <a href="#test">try the 15-second test</a>.`;
   draw1();
 }
 // Phone keyboards rewrite text as you go (autocorrect, swipes), so read the whole box each time
@@ -433,9 +502,9 @@ $('kb').addEventListener('pointerdown',e=>{
 });
 
 /* ---------- type a word to jump ---------- */
-const nav=[...document.querySelectorAll('nav a')]; let buf='';
+const nav=[...document.querySelectorAll('nav a[data-w]')]; let buf='';
 nav.forEach(a=>{ a.setAttribute('aria-label',a.dataset.w); a.innerHTML=[...a.dataset.w].map(c=>`<i>${c}</i>`).join(''); });
-const go=id=>$(id).scrollIntoView();
+const go=id=>{ if(id==='test') location.hash='test'; else $(id).scrollIntoView(); };
 const courtOn=()=>{ const r=$('court').getBoundingClientRect(); return r.bottom>80&&r.top<innerHeight-60; };
 function word(c){
   const all=nav.map(a=>a.dataset.w).concat(courtOn()?['shoot']:[]);
@@ -448,6 +517,7 @@ function word(c){
 const heroOn=()=>$('kb').getBoundingClientRect().top>60;
 addEventListener('keydown',e=>{
   if(e.target===ime) return; // handled by its input event
+  if(testing()) return testKey(e);
   if(e.key==='Backspace'&&state==='run'&&heroOn()){ e.preventDefault(); press($('del')); back(e.ctrlKey||e.altKey||e.metaKey); return; }
   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing) return;
   const onControl=e.target.closest?.('a,button');
@@ -598,14 +668,14 @@ const co=new IntersectionObserver(e=>{ const on=e.at(-1).isIntersecting; if(on&&
 co.observe($('floor'));
 
 /* ---------- scrolling ---------- */
-const secs=nav.map(a=>[a,$(a.hash.slice(1))]), bar=document.querySelector('nav'), caps=[...document.querySelectorAll('#kb .key')];
+const secs=nav.filter(a=>a.dataset.w!=='test').map(a=>[a,$(a.hash.slice(1))]), bar=document.querySelector('nav'), caps=[...document.querySelectorAll('#kb .key')];
 let wave=0,ticking=false;
 function onScroll(){
   ticking=false; const y=scrollY, max=document.documentElement.scrollHeight-innerHeight;
-  bar.style.setProperty('--read',max>0?Math.min(1,y/max):0);
-  const here=max-y<4?secs.at(-1):secs.findLast(([,s])=>s.getBoundingClientRect().top<innerHeight*.4);
-  secs.forEach(([a])=>{ const on=a===here?.[0]; a.classList.toggle('here',on); on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); });
-  if(!calm&&state!=='run'&&y>4&&heroOn()){ // a wave of key presses follows the scroll across the keyboard
+  bar.style.setProperty('--read',max>0&&!testing()?Math.min(1,y/max):0);
+  const here=testing()?[nav.find(a=>a.dataset.w==='test')]:max-y<4?secs.at(-1):secs.findLast(([,s])=>s.getBoundingClientRect().top<innerHeight*.4);
+  nav.forEach(a=>{ const on=a===here?.[0]; a.classList.toggle('here',on); on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); });
+  if(!calm&&!testing()&&state!=='run'&&y>4&&heroOn()){ // a wave of key presses follows the scroll across the keyboard
     const k=$('kb').getBoundingClientRect(), end=Math.max(1,k.top+y-60), at=k.left+k.width*(y/end*1.15-.07);
     caps.forEach(c=>{ const b=c.getBoundingClientRect(); c.classList.toggle('down',Math.abs(b.left+b.width/2-at)<Math.max(k.width*.055,b.width/2)); });
     clearTimeout(wave); wave=setTimeout(()=>caps.forEach(c=>c.classList.remove('down')),130);
@@ -634,6 +704,103 @@ if(!calm){
   document.querySelectorAll('.caps .cap').forEach((c,i)=>{ c.style.setProperty('--d',i*.13+'s'); when(c,()=>c.classList.add('tap')); }); // contact keys get pressed in turn
   const all=()=>finish.forEach(f=>f()); addEventListener('beforeprint',all); addEventListener('claude:export',all);
 }
+
+/* ---------- 15 second test (its own view, at #test) ---------- */
+const LIST=`the and you that was for are with they this have from one had word but not what all were when your can said there use each which she how their will other about out many then them these some her would make like him into time has look two more write see number way could people than first water been call who oil its now find long down day did get come made may part over new sound take only little work know place year live back give most very after thing our just name good sentence man think say great where help through much before line right too mean old any same tell boy follow came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should world high every near add food between own below country plant last school father keep tree never start city earth eye light thought head under story saw left few while along might close something seem next hard open example begin life always those both paper together got group often run important until children side feet car mile night walk white sea began grow took river four carry state once book hear stop without second later miss idea enough eat face watch far really almost let above girl sometimes mountain cut young talk soon list song being leave family`.split(' ');
+const ime15=$('ime15'), roll=$('roll'), SECS=15;
+let tw=[],flat=[],tv='',ti=0,ts='idle',tt=0,traf=0,good15=0,bad15=0,log15=[],best15=0,row15=null,doneAt=0;
+try{ best15=+localStorage.getItem('best-15s')||0; }catch{}
+function testing(){ return document.body.classList.contains('testing'); }
+const lh=()=>$('words').clientHeight&&parseFloat(getComputedStyle($('words')).lineHeight);
+const move15=(el,x,y,h)=>el.style.transform=`translate(${x-2}px,${y+h*.08}px)`;
+function caret15(){
+  const w=tw[ti],n=w.typed.length,k=w.el.children[Math.min(n,w.el.children.length-1)],me15=$('you15');
+  const r=Math.round((w.el.offsetTop-tw[0].el.offsetTop)/lh());
+  me15.classList.toggle('idle',ts==='idle');
+  if(r!==row15){ me15.style.transition='none'; row15=r; }
+  move15(me15,k.offsetLeft+(n<w.text.length?0:k.offsetWidth),k.offsetTop,k.offsetHeight); me15.offsetWidth; me15.style.transition='';
+  roll.style.transform=`translateY(${-Math.max(0,r-1)*lh()}px)`; // keep the current line in the middle
+}
+function newTest(){
+  cancelAnimationFrame(traf); ts='idle'; tv=''; ti=good15=bad15=0; log15=[]; row15=null; ime15.value='';
+  const pick=[]; while(pick.length<130){ const w=LIST[Math.floor(Math.random()*LIST.length)]; if(w!==pick.at(-1)) pick.push(w); }
+  $('play').hidden=false; $('res').hidden=true;
+  roll.innerHTML=pick.map(w=>`<span class="w">${[...w].map(c=>`<span class="c">${c}</span>`).join('')}</span>`).join(' ')+'<span class="caret" id="you15"></span><span class="caret" id="me15" hidden><span>Mohid</span></span>';
+  tw=[...roll.querySelectorAll('.w')].map(el=>({el,text:el.textContent,cs:[...el.children],typed:''}));
+  flat=tw.flatMap(w=>[...w.cs.map(c=>[c,0]),[w.cs.at(-1),1]]); // every letter, then the space after it
+  $('left').textContent=SECS; $('live').textContent='0 WPM'; $('lane1').style.transform=$('lane2').style.transform='scaleX(0)';
+  caret15();
+}
+// correct letters so far: finished words that are fully right (with their space), plus the current one if it's right up to here
+const score15=()=>tw.slice(0,ti).reduce((n,w)=>n+(w.typed===w.text?w.text.length+1:0),0)+(tw[ti].text.startsWith(tw[ti].typed)?tw[ti].typed.length:0);
+function tick15(){
+  const s=(performance.now()-tt)/1000; if(s>=SECS) return end15();
+  const mine=s*PACE*5/60, yours=score15(), full=Math.max(SECS*PACE*5/60*1.04,yours*1.04);
+  while(log15.length<Math.floor(s)) log15.push(yours*12/(log15.length+1));
+  $('left').textContent=Math.ceil(SECS-s); if(s>1) $('live').textContent=Math.round(yours*12/s)+' WPM';
+  $('lane1').style.transform=`scaleX(${yours/full})`; $('lane2').style.transform=`scaleX(${mine/full})`;
+  const [el,sp]=flat[Math.floor(mine)]; move15($('me15'),el.offsetLeft+(sp?el.offsetWidth:el.offsetWidth*(mine%1)),el.offsetTop,el.offsetHeight);
+  traf=requestAnimationFrame(tick15);
+}
+function end15(){
+  cancelAnimationFrame(traf); ts='done'; doneAt=performance.now();
+  const chars=score15(), wpm=Math.round(chars*60/SECS/5), acc=Math.round(good15/Math.max(1,good15+bad15)*100), gap=wpm-PACE, rec=wpm>best15;
+  while(log15.length<SECS) log15.push(chars*12/(log15.length+1));
+  const had=best15; if(rec){ best15=wpm; try{ localStorage.setItem('best-15s',wpm); }catch{} }
+  const wrong=tw.slice(0,ti).filter(w=>w.typed!==w.text).length;
+  $('r1').textContent=wpm;
+  $('verdict').textContent=`${gap>0?`You beat me by ${gap} WPM.`:gap<0?`I was ${-gap} WPM faster.`:'We tied.'} ${versus(wpm)}.${rec&&had?` New best, up from ${had}.`:''}`;
+  $('stats').innerHTML=[`${acc}% accurate`,`${Math.round(tv.length*60/SECS/5)} WPM counting mistakes`,`${wrong} wrong ${wrong===1?'word':'words'}`,`Your best: ${best15}`].map(t=>`<span>${t}</span>`).join('');
+  $('play').hidden=true; $('res').hidden=false; ime15.blur(); $('res').focus({preventScroll:true}); draw15();
+}
+ime15.addEventListener('input',()=>{
+  if(ts==='done') return;
+  const v=ime15.value.toLowerCase().replace(/\s+/g,' ').replace(/^ /,'');
+  if(v===tv) return;
+  if(ts==='idle'){ ts='run'; tt=performance.now(); $('me15').hidden=false; tick15(); }
+  else if(performance.now()-tt>=SECS*1000) return end15();
+  const now=v.split(' '), was=tv.split(' ');
+  if(now.length<was.length&&was[now.length-1]===tw[now.length-1].text){ ime15.value=tv; return; } // a correct word stays locked, like Monkeytype
+  let same=0; while(same<v.length&&v[same]===tv[same]) same++;
+  let w=0,k=0; [...v].forEach((c,i)=>{
+    const ok=c===' '?now[w]===tw[w]?.text:c===tw[w]?.text[k];
+    if(i>=same) ok?good15++:bad15++;
+    if(c===' '){ w++; k=0; } else k++;
+  });
+  const a=Math.min(now.length,was.length)-1, b=Math.min(Math.max(now.length,was.length),tw.length);
+  for(let i=a;i<b;i++){ const x=tw[i]; x.typed=(now[i]||'').slice(0,x.text.length+EXTRA); paint(x,i<now.length-1); }
+  tv=v; ti=Math.min(now.length,tw.length)-1; caret15();
+});
+const wake=()=>{ const off=document.activeElement!==ime15; $('box').classList.toggle('out',off); $('wake').firstChild.textContent=touch?'Tap here, then start typing':'Press any key or click here'; };
+ime15.addEventListener('focus',wake); ime15.addEventListener('blur',wake);
+ime15.addEventListener('keydown',e=>{ if(e.key==='Escape') newTest(); });
+$('fresh').onclick=$('rematch').onclick=()=>{ newTest(); ime15.focus({preventScroll:true}); };
+function testKey(e){ // keys pressed while the box isn't focused
+  if(ts==='done'){ if(e.key===' '&&performance.now()-doneAt<1500) e.preventDefault(); return; } // still typing when time ran out
+  if(e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey) ime15.focus({preventScroll:true});
+}
+function draw15(){
+  const v=$('c15'),W=v.clientWidth; if(!W||log15.length<SECS) return; const H=W<600?220:260,L=40,R=8,T=16,B=30;
+  const top=Math.ceil(Math.max(200,...log15)/40)*40, x=s=>L+(s-1)/(SECS-1)*(W-L-R), y=w=>T+(top-w)/top*(H-T-B);
+  let s=''; for(let t=0;t<=top;t+=top>320?80:40) s+=`<path d="M${L} ${y(t)}H${W-R}" stroke="#3b5484"/><text x="${L-8}" y="${y(t)+5}" text-anchor="end" fill="#fff" fill-opacity=".85">${t}</text>`;
+  s+=[1,5,10,15].map(n=>`<text x="${x(n)}" y="${H-6}" text-anchor="${n===1?'start':n===15?'end':'middle'}" fill="#fff" fill-opacity=".85">${n===1?'1 second':n}</text>`).join('');
+  s+=`<path d="M${L} ${y(PACE)}H${W-R}" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  s+=`<path d="M${log15.map((w,i)=>x(i+1).toFixed(1)+' '+y(w).toFixed(1)).join('L')}" fill="none" stroke="#6fc7ea" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const e=log15.at(-1), lab=(t,w,c,up)=>`<text x="${W-R}" y="${y(w)+(up?-11:24)}" text-anchor="end" fill="${c}" font-size="16" font-weight="700" paint-order="stroke" stroke="#1e3765" stroke-width="5">${t}</text>`;
+  s+=lab('Mohid',PACE,'#fff',e<=PACE)+lab('You',e,'#6fc7ea',e>PACE);
+  v.setAttribute('viewBox',`0 0 ${W} ${H}`); v.style.height=H+'px'; v.innerHTML=s;
+}
+let wasTesting=false;
+function route(){
+  const on=location.hash==='#test'; if(!on&&!wasTesting) return;
+  document.body.classList.toggle('testing',on); document.title=on?'Race me for 15 seconds, Mohid Imran':'Mohid Imran';
+  if(on){ if(state!=='idle') reset(); scrollTo({top:0,behavior:'instant'}); newTest(); if(!touch) ime15.focus({preventScroll:true}); wake(); }
+  else { cancelAnimationFrame(traf); ts='idle'; const el=location.hash&&$(location.hash.slice(1)); el?el.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'}); }
+  wasTesting=on; onScroll();
+}
+addEventListener('hashchange',route); route();
+const ro15=new ResizeObserver(()=>{ if(testing()&&ts!=='done') caret15(); draw15(); }); ro15.observe($('view-test'));
+document.fonts?.ready.then(()=>{ if(testing()&&ts!=='done') caret15(); });
 
 /* ---------- contact, start ---------- */
 $('copy').onclick=async()=>{
