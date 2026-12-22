@@ -76,6 +76,7 @@ nav a i.on{background:var(--fg);color:var(--base);border-color:var(--fg)}
   <a href="#about" data-w="about">about</a>
   <a href="#me-too" data-w="fun">fun</a>
   <a href="#test" data-w="test">test</a>
+  <a href="#music" data-w="music" class="wide2">music</a>
   <a href="#contact" data-w="contact">contact</a>
   <div id="hue"><button id="huebtn" type="button" aria-expanded="false" aria-controls="hues" aria-label="Change the site's colour"></button>
     <div id="hues" hidden><p>Pick a colour<span class="kbd">, or type its name</span></p><div id="dots"></div></div></div>
@@ -181,9 +182,14 @@ nav a.here i{border-color:currentColor}
 @keyframes tap{40%{transform:translateY(7px)}}
 </style>
 <style>
-body.testing :is(#race,main,#contact,#tip){display:none}
-#view-test{display:none}
-body.testing #view-test{display:block;min-height:calc(100vh - 60px);padding-block:clamp(18px,5vh,56px) 48px}
+/* subpages: the script puts the open one's name on the body */
+body[data-view] :is(#race,main,#contact){display:none}
+body[data-view=test] #tip{display:none}
+@media (max-width:1000px){#tip{display:none}}
+@media (max-width:640px){nav a.wide2{display:none}}
+#view-test,#view-music{display:none}
+body[data-view=music] #view-music{display:block;min-height:calc(100vh - 60px)}
+body[data-view=test] #view-test{display:block;min-height:calc(100vh - 60px);padding-block:clamp(18px,5vh,56px) 48px}
 #view-test h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.015em}
 #view-test .sub{margin-top:8px;max-width:40em}
 .duel{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px);margin-top:clamp(14px,3vh,28px)}
@@ -244,6 +250,37 @@ body.testing #view-test{display:block;min-height:calc(100vh - 60px);padding-bloc
     <div class="acts"><button class="btn" id="rematch" type="button">Race again</button><span class="kbd">Or press Tab, then Enter</span></div>
     <svg id="c15" role="img" aria-label="Your speed over the 15 seconds, next to Mohid’s 170 words per minute"></svg>
   </div>
+</div></section>
+
+<style>
+#view-music{padding-block:clamp(32px,6vw,76px) clamp(64px,12vh,140px)}
+#view-music .in{max-width:1500px}
+#view-music h1{font-size:clamp(36px,5.6vw,68px);line-height:1.04;font-weight:700;letter-spacing:-.02em;max-width:12em;text-wrap:balance}
+#blocked{display:none}.no-embed #blocked{display:block;margin-top:14px;font-weight:600}
+/* covers zigzag down the page, each a third of it wide: left, right, left */
+#albums{list-style:none;margin:clamp(36px,6vw,72px) 0 0;padding:0;display:flex;flex-direction:column;gap:clamp(20px,5vh,56px)}
+#albums li{width:33.4vw;max-width:560px}
+#albums li:nth-child(even){align-self:flex-end}
+.cover{position:relative;display:block;aspect-ratio:1;border-radius:8px;background:var(--lane)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
+.cover iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;pointer-events:none}
+.no-embed .cover iframe{display:none}
+.no-embed .cover:not(:has(img))::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,var(--base) 0 3%,var(--sky) 3.4% 17%,transparent 17.4%),repeating-radial-gradient(circle,rgba(255,255,255,.12) 0 1px,transparent 1px 7px),#101010}
+:root:not(.no-embed) .cover:has(iframe){aspect-ratio:auto;height:352px;min-width:280px;background:none}
+#albums h2{margin-top:18px;max-width:none;font-size:clamp(22px,2.9vw,42px);line-height:1.08;text-transform:none}
+#albums p{margin-top:5px;font-size:clamp(17px,1.6vw,22px);font-weight:600;text-transform:none}
+/* arriving: the cover wipes in from its own side and gets pressed like a key, then the name types itself */
+.wait .cover{clip-path:inset(0 100% 0 0)}.wait:nth-child(even) .cover{clip-path:inset(0 0 0 100%)}
+.wait .hl,.wait p{opacity:0}.wait .hl.on,.wait .hl.cur{opacity:1}
+#albums .hl.cur{color:transparent;box-shadow:-4px 0 0 var(--sky)}
+.come .cover{clip-path:inset(0)!important;transition:clip-path .85s cubic-bezier(.3,.1,.2,1);animation:tap .34s ease-out .78s}
+.come p{opacity:1!important;transition:opacity .35s ease-out var(--d,.9s)}
+@media (max-width:760px){#albums li{width:62%}#albums{gap:28px}}
+</style>
+<section id="view-music" class="band"><div class="in">
+  <h1>Albums I’ve been listening to lately</h1>
+  <p id="blocked">The album covers are blocked in this preview. They show on the live site.</p>
+  <ol id="albums"></ol>
 </div></section>
 
 <main>
@@ -357,7 +394,7 @@ body.testing #view-test{display:block;min-height:calc(100vh - 60px);padding-bloc
       </div>
     </div>
     <div class="also">
-      <div><h3>Music</h3><p>I listen to a lot of it, and LUCKI is my favourite artist.</p></div>
+      <div><h3>Music</h3><p>I listen to a lot of it, and LUCKI is my favourite artist. <a href="#music">See what I’ve been playing lately.</a></p></div>
       <div><h3>Typing fast</h3><p>980 timed tests and counting. My best is 194 words per minute. <a href="#test">Race me for 15 seconds.</a></p></div>
       <div><h3>Making small apps</h3><p>I like building things that fix my own problems, like a script that turns my course deadlines into a calendar.</p></div>
     </div>
@@ -525,7 +562,9 @@ $('kb').addEventListener('pointerdown',e=>{
 /* ---------- type a word to jump ---------- */
 const nav=[...document.querySelectorAll('nav a[data-w]')]; let buf='';
 nav.forEach(a=>{ a.setAttribute('aria-label',a.dataset.w); a.innerHTML=[...a.dataset.w].map(c=>`<i>${c}</i>`).join(''); });
-const go=id=>{ if(id==='test') location.hash='test'; else $(id).scrollIntoView(); };
+const VIEWS={test:'Race me for 15 seconds, Mohid Imran',music:'Albums lately, Mohid Imran'}; // subpages, each at its own #address
+const view=()=>document.body.dataset.view||'';
+const go=id=>{ if(VIEWS[id]||view()) location.hash=id; else $(id).scrollIntoView(); };
 const courtOn=()=>{ const r=$('court').getBoundingClientRect(); return r.bottom>80&&r.top<innerHeight-60; };
 const HUES={blue:['#1e3765','#6fc7ea'],black:['#0c0c0d','#ffd23f'],red:['#6a1020','#ffc46b'],green:['#12452f','#c9e86b'],cream:['#f3e6cb','#17766d']};
 const vocab=()=>nav.map(a=>a.dataset.w).concat(Object.keys(HUES),courtOn()?['shoot']:[]);
@@ -709,14 +748,14 @@ const co=new IntersectionObserver(e=>{ const on=e.at(-1).isIntersecting; if(on&&
 co.observe($('floor'));
 
 /* ---------- scrolling ---------- */
-const secs=nav.filter(a=>a.dataset.w!=='test').map(a=>[a,$(a.hash.slice(1))]), bar=document.querySelector('nav'), caps=[...document.querySelectorAll('#kb .key')];
+const secs=nav.filter(a=>!VIEWS[a.dataset.w]).map(a=>[a,$(a.hash.slice(1))]), bar=document.querySelector('nav'), caps=[...document.querySelectorAll('#kb .key')];
 let wave=0,ticking=false;
 function onScroll(){
   ticking=false; const y=scrollY, max=document.documentElement.scrollHeight-innerHeight;
-  bar.style.setProperty('--read',max>0&&!testing()?Math.min(1,y/max):0);
-  const here=testing()?[nav.find(a=>a.dataset.w==='test')]:max-y<4?secs.at(-1):secs.findLast(([,s])=>s.getBoundingClientRect().top<innerHeight*.4);
+  bar.style.setProperty('--read',max>0&&view()!=='test'?Math.min(1,y/max):0);
+  const here=view()?[nav.find(a=>a.dataset.w===view())]:max-y<4?secs.at(-1):secs.findLast(([,s])=>s.getBoundingClientRect().top<innerHeight*.4);
   nav.forEach(a=>{ const on=a===here?.[0]; a.classList.toggle('here',on); on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); });
-  if(!calm&&!testing()&&state!=='run'&&y>4&&heroOn()){ // a wave of key presses follows the scroll across the keyboard
+  if(!calm&&!view()&&state!=='run'&&y>4&&heroOn()){ // a wave of key presses follows the scroll across the keyboard
     const k=$('kb').getBoundingClientRect(), end=Math.max(1,k.top+y-60), at=k.left+k.width*(y/end*1.15-.07);
     caps.forEach(c=>{ const b=c.getBoundingClientRect(); c.classList.toggle('down',Math.abs(b.left+b.width/2-at)<Math.max(k.width*.055,b.width/2)); });
     clearTimeout(wave); wave=setTimeout(()=>caps.forEach(c=>c.classList.remove('down')),130);
@@ -751,7 +790,7 @@ const LIST=`the and you that was for are with they this have from one had word b
 const ime15=$('ime15'), roll=$('roll'), SECS=15;
 let tw=[],flat=[],tv='',ti=0,ts='idle',tt=0,traf=0,good15=0,bad15=0,log15=[],best15=0,row15=null,doneAt=0;
 try{ best15=+localStorage.getItem('best-15s')||0; }catch{}
-function testing(){ return document.body.classList.contains('testing'); }
+function testing(){ return document.body.dataset.view==='test'; }
 const lh=()=>$('words').clientHeight&&parseFloat(getComputedStyle($('words')).lineHeight);
 const move15=(el,x,y,h)=>el.style.transform=`translate(${x-2}px,${y+h*.08}px)`;
 function caret15(){
@@ -831,13 +870,64 @@ function draw15(){
   s+=lab('Mohid',PACE,'var(--fg)',e<=PACE)+lab('You',e,'var(--sky)',e>PACE);
   v.setAttribute('viewBox',`0 0 ${W} ${H}`); v.style.height=H+'px'; v.innerHTML=s;
 }
-let wasTesting=false;
+/* ---------- albums (its own view, at #music) ---------- */
+// To change the list, edit these: [title, artist, the code at the end of the album's Spotify link, cover file name]
+// Cover pictures sit next to index.html, such as body-high.jpg (.png and .webp work too).
+// An album without a picture shows Spotify's own player, which has the cover in it.
+const ALBUMS=[
+  ['Body High','LUCKI','4MAHIIjN6oiNMIhqmujnwC','body-high'],
+  ['Help','Baby Smoove','4olq9d2EoVpnvR2wPNDnW3','help'],
+  ['Beast Mode','Future','02Mp4Q83TVhpe8VeCpMZjZ','beast-mode'],
+  ['Care Package','Drake','7dqpveMVcWgbzqYrOdkFTD','care-package'],
+  ['2000','Joey Bada$$','261LWEVYViMXijB95mAty3','2000'],
+  ['Almost There','LUCKI','6pZamSyMYxzfmSAUbnzKIf','almost-there'],
+  ['PARTYNEXTDOOR','PARTYNEXTDOOR','1q4B7r3dzzwkarZ1B9bk9e','partynextdoor'],
+];
+document.addEventListener('securitypolicyviolation',e=>{ if(/spotify/.test(e.blockedURI)) document.documentElement.classList.add('no-embed'); });
+let scenes=[];
+function addCover(el,[t,a,id,file],tries=['jpg','png','webp','jpeg']){
+  if(!tries.length){ el.innerHTML=`<iframe src="https://open.spotify.com/embed/album/${id}" title="${t} by ${a}" tabindex="-1"></iframe>`; return; }
+  const im=new Image(); im.alt=`${t} album cover`;
+  im.onload=()=>el.replaceChildren(im); im.onerror=()=>addCover(el,[t,a,id,file],tries.slice(1)); im.src=`${file}.${tries[0]}`;
+}
+function showAlbums(){ // built the first time this page is opened
+  if(scenes.length) return;
+  $('albums').innerHTML=ALBUMS.map(([t,a,id])=>`<li><a class="cover" href="https://open.spotify.com/album/${id}" aria-label="${t} by ${a}, on Spotify"></a><h2 aria-label="${t}">${t.split(' ').map(w=>`<span class="hw" aria-hidden="true">${[...w].map(c=>`<span class="hl">${c}</span>`).join('')}</span>`).join(' ')}</h2><p>${a}</p></li>`).join('');
+  scenes=[...$('albums').children]; scenes.forEach((li,i)=>addCover(li.querySelector('.cover'),ALBUMS[i]));
+  if(calm) return;
+  // each album plays when you reach it, from above or below, and resets once it's fully off screen, so it plays every time
+  const inView=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) arrive(e.target); }),{rootMargin:'-14% 0px -30% 0px'});
+  const gone=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) hideAlbum(e.target); }));
+  scenes.forEach(li=>{ hideAlbum(li); inView.observe(li); gone.observe(li); });
+  addEventListener('claude:export',()=>scenes.forEach(li=>li.classList.remove('wait')));
+}
+const plays=new WeakMap(); // the current run of each album, so an old one stops when a new one starts
+function hideAlbum(li){
+  plays.delete(li); li.classList.remove('come'); li.classList.add('wait');
+  li.querySelectorAll('.hl').forEach(l=>l.classList.remove('on','cur'));
+}
+function arrive(li){
+  if(plays.has(li)) return; // already shown, or showing now
+  const run={}, ls=[...li.querySelectorAll('.hl')], t0=performance.now()+480; plays.set(li,run);
+  li.style.setProperty('--d',(480+ls.length*38)/1000+'s'); li.classList.add('come');
+  (function go(t){
+    if(plays.get(li)!==run) return;
+    const n=Math.floor((t-t0)/38); ls.forEach((l,k)=>{ l.classList.toggle('on',k<n); l.classList.toggle('cur',k===n); });
+    n<ls.length?requestAnimationFrame(go):setTimeout(()=>{ if(plays.get(li)===run) li.classList.remove('wait','come'); },700);
+  })(performance.now());
+}
+
+/* ---------- subpages ---------- */
 function route(){
-  const on=location.hash==='#test'; if(!on&&!wasTesting) return;
-  document.body.classList.toggle('testing',on); document.title=on?'Race me for 15 seconds, Mohid Imran':'Mohid Imran';
-  if(on){ if(state!=='idle') reset(); scrollTo({top:0,behavior:'instant'}); newTest(); if(!touch) ime15.focus({preventScroll:true}); wake(); }
-  else { cancelAnimationFrame(traf); ts='idle'; const el=location.hash&&$(location.hash.slice(1)); el?el.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'}); }
-  wasTesting=on; onScroll();
+  const to=location.hash.slice(1), was=view(), on=VIEWS[to]?to:''; if(!on&&!was) return;
+  if(on) document.body.dataset.view=on; else delete document.body.dataset.view;
+  document.title=VIEWS[on]||'Mohid Imran';
+  if(was==='test'){ cancelAnimationFrame(traf); ts='idle'; }
+  if(on){ if(state!=='idle') reset(); scrollTo({top:0,behavior:'instant'}); }
+  if(on==='test'){ newTest(); if(!touch) ime15.focus({preventScroll:true}); wake(); }
+  if(on==='music') showAlbums();
+  if(!on){ const el=to&&$(to); el?el.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'}); }
+  onScroll();
 }
 addEventListener('hashchange',route); route();
 const ro15=new ResizeObserver(()=>{ if(testing()&&ts!=='done') caret15(); draw15(); }); ro15.observe($('view-test'));
