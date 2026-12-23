@@ -42,7 +42,21 @@ a{color:inherit;text-underline-offset:.2em}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{const h=localStorage.getItem('hue'); if(h) document.documentElement.dataset.hue=h;}catch{}</script>
+<script>try{const h=localStorage.getItem('hue'); if(h) document.documentElement.dataset.hue=h;}catch{}
+// the opening plays when someone lands on the home page. if anything goes wrong, it starts by itself and then clears
+if(!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ const c=document.documentElement.classList; c.add('intro'); setTimeout(()=>c.add('play'),1200); setTimeout(()=>c.remove('intro','play'),4200); }</script>
+<style>
+/* opening: the keyboard glides up, its keys settle outward from the middle, and the sentence rises in word by word */
+.intro :is(nav .in,#line .w,#now,#bar,#kb,#kb .key){animation:rise .9s cubic-bezier(.16,1,.3,1) both paused;animation-delay:var(--in,0s)}
+.intro.play :is(nav .in,#line .w,#now,#bar,#kb,#kb .key){animation-play-state:running}
+.intro #line .w{display:inline-block;--y:.5em}
+.intro nav .in{--y:-26px;--in:.1s}
+.intro #kb{--y:62%;animation-duration:1.25s}
+.intro #kb .key{--y:34px;animation-duration:.8s}
+.intro #now{--in:.7s;--y:18px}.intro #bar{--in:.82s;--y:18px}
+.intro #me{animation:none!important;opacity:0!important}
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,20px))}}
+</style>
 </head>
 <body>
 <style>
@@ -1072,6 +1086,20 @@ $('copy').onclick=async()=>{
 const ro=new ResizeObserver(()=>{ draw1(); draw2(); caret(); });
 ro.observe(document.querySelector('#project .in'));
 reset(); document.fonts?.ready.then(caret);
+
+/* ---------- opening ---------- */
+{
+  const root=document.documentElement.classList, begin=()=>{ if(root.contains('intro')) root.add('play'); };
+  if(root.contains('intro')){
+    line.querySelectorAll('.w').forEach((w,i)=>w.style.setProperty('--in',(.12+i*.034).toFixed(3)+'s'));
+    const k=$('kb').getBoundingClientRect(), mid=k.left+k.width/2;
+    document.querySelectorAll('#kb .row').forEach((row,n)=>[...row.children].forEach(b=>{ const x=b.getBoundingClientRect(), d=Math.abs(x.left+x.width/2-mid)/(k.width/2); b.style.setProperty('--in',(.3+n*.05+d*.32).toFixed(3)+'s'); }));
+    const end=()=>{ if(!root.contains('intro')) return; root.remove('intro','play'); off(); caret(); };
+    // anyone who starts typing, tapping or scrolling skips straight to the page
+    const evs=['keydown','pointerdown','wheel','touchstart'], off=()=>evs.forEach(e=>removeEventListener(e,end,true)); evs.forEach(e=>addEventListener(e,end,{capture:true,passive:true}));
+    Promise.race([document.fonts?.ready,new Promise(f=>setTimeout(f,700))]).then(()=>requestAnimationFrame(()=>{ begin(); setTimeout(end,1950); }));
+  }
+}
 }
 </script>
 </body>
